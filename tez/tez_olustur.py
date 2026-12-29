@@ -685,7 +685,7 @@ add_table(
     ["Alan", "Bilgi"],
     [
         ["Adı Soyadı", "Enes GÖKMEN"],
-        ["Doğum Tarihi", "12.04.2005"],
+        ["Doğum Tarihi ve Yeri", "12.04.2005 / Muğla"],
         ["Yabancı Dil", "İngilizce (B1)"],
         ["E-posta", "gokmenenes19@gmail.com"],
         ["GitHub", "https://github.com/ensgkmn81/ag-gozlemci"],
