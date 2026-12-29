@@ -532,7 +532,19 @@ body(
     "iki pratik çözümü vardır: (a) kurulum anında Cloudflare bağlantısını ilk günden etkinleştirerek "
     "birikmiş veri oluşmasını önlemek, (b) mevcut bir veritabanı varsa ya kurulum gününü başlangıç "
     "kabul etmek ya da kuyruk mekanizmasının günlük 100.000 yazma sınırına kadar kademeli aktarım "
-    "yaparak eski kayıtları birkaç gün içinde tamamen eritmesini sağlamaktır."
+    "yaparak eski kayıtları birkaç gün içinde tamamen eritmesini sağlamaktır. Kurumsal ölçekte "
+    "çoklu kullanıcı yönetimi için Cloudflare'in ücretsiz ve ücretli (Workers Paid) katman "
+    "karşılaştırması Çizelge 3.2'de özetlenmiştir."
+)
+add_table(
+    "Çizelge 3.2. Cloudflare Workers ve D1 Ücretsiz ile Ücretli Plan Karşılaştırması",
+    ["Özellik / Kaynak", "Ücretsiz Plan ($0 / ay)", "Ücretli Plan ($5 / ay)"],
+    [
+        ["D1 Satır Yazma (Rows Written)", "100.000 / gün", "50.000.000 / ay (günlük sınır yok)"],
+        ["D1 Satır Okuma (Rows Read)", "5.000.000 / gün", "25.000.000.000 / ay"],
+        ["Cloudflare Workers İsteği", "100.000 / gün", "10.000.000 / ay"],
+        ["Uygun Kullanım Ölçeği", "Bireysel, öğrenci, start-up (tek düğüm)", "50+ çalışanlı KOBİ / merkezi kurumsal takip"],
+    ]
 )
 
 # ==============================================================================
