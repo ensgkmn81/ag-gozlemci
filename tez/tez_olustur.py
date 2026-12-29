@@ -500,7 +500,18 @@ add_table(
     ]
 )
 
-h2("3.2. Uygulamada Karşılaşılan Uyumsuzluklar ve Çözüm Yöntemleri")
+h2("3.2. Yerel Web İzleme Paneli ve Yedek Ağ Geçidi Yapılandırması")
+body(
+    "Gözlemci sürecinden bağımsız olarak çalışan app.py yerel web sunucusu (http://127.0.0.1:8080), "
+    "SQLite WAL veritabanından salt-okunur sorgularla anlık ölçüm yöntemini, son RTT değerini, "
+    "EWMA dinamik eşiğini, kayıp oranını, aktif/yedek ağ geçitlerini ve Cloudflare gönderim "
+    "kuyruğunu canlı olarak görselleştirmektedir. Gerçek ortamda Wi-Fi (10.140.138.191) birincil "
+    "ağ geçidi ve telefon USB paylaşımı (Ethernet 2 — 10.63.201.191) yedek ağ geçidi olarak "
+    "yapılandırılmış olup sistemin canlı panel görüntüsü Şekil 3.1'de sunulmuştur."
+)
+add_figure("tez/sekiller/sekil_3_1_panel.png", "Şekil 3.1. Yerel Ağ Gözlemci Web Paneli (http://127.0.0.1:8080) Canlı Ekran Görüntüsü")
+
+h2("3.3. Uygulamada Karşılaşılan Uyumsuzluklar ve Çözüm Yöntemleri")
 body(
     "Tasarımın gerçek ortamda uygulanması sırasında dört önemli teknik uyumsuzluk tespit edilerek "
     "çözüme kavuşturulmuştur: (1) Kampüs/kurumsal ağ ortamında ICMP yankı paketlerinin güvenlik "
@@ -591,8 +602,9 @@ body(
     "sistem; KOBİ'ler, uzaktan çalışan ekipler ve çoklu internet hattına (fiber + 4G/5G yedek) "
     "sahip işletmeler için düşük maliyetli bir SD-WAN / bağlantı sürekliliği ürününe dönüştürülme "
     "potansiyeline sahiptir. Yeniden üretilebilirlik (reproducibility) ilkesi gereği tüm kaynak "
-    "kodları, veritabanı şeması ve tek tıkla çalışan Windows/Linux kurulum betikleri açık ve "
-    "tekrarlanabilir biçimde yapılandırılmıştır."
+    "kodları, veritabanı şeması, örnek yapılandırma ve tek tıkla çalışan Windows/Linux kurulum "
+    "betikleri açık kaynak olarak GitHub üzerinde (https://github.com/ensgkmn81/ag-gozlemci) "
+    "yayınlanmıştır."
 )
 body(
     "Gelecek çalışmalarda; çoklu hedef (1.1.1.1, 8.8.8.8, 9.9.9.9) oylamalı kesinti doğrulaması, "
@@ -676,6 +688,7 @@ add_table(
         ["Doğum Tarihi", "12.04.2005"],
         ["Yabancı Dil", "İngilizce (B1)"],
         ["E-posta", "gokmenenes19@gmail.com"],
+        ["GitHub", "https://github.com/ensgkmn81/ag-gozlemci"],
     ]
 )
 
