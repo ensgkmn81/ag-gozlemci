@@ -764,6 +764,20 @@ add_table(
     ]
 )
 
+h2("PROJELER")
+body(
+    "Hibrit Ağ Gecikmesi İzleme, EWMA Tabanlı Dinamik Anomali Tespiti ve Otomatik Ağ Geçidi "
+    "Yönlendirme Sistemi (2026) — Python (standart kütüphane), SQLite WAL, Cloudflare Workers/D1, "
+    "Windows & Kali Linux. (https://github.com/ensgkmn81/ag-gozlemci)",
+    "1. "
+)
+body(
+    "Hava Durumu Web Uygulaması — Weather_Repo (2025) — HTML, CSS, JavaScript ve harici "
+    "API entegrasyonu ile geliştirilen etkileşimli hava durumu uygulaması (Yaz Stajı Projesi). "
+    "(https://github.com/ensgkmn81/Weather_Repo)",
+    "2. "
+)
+
 out_path = "tez/BM401_Enes_Gokmen_Tez.docx"
 doc.save(out_path)
 print("TEZ_OK:", os.path.abspath(out_path), os.path.getsize(out_path))
