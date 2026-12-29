@@ -231,6 +231,92 @@ rt.font.name = "Times New Roman"
 rt.font.size = Pt(12)
 
 # ==============================================================================
+# İÇİNDEKİLER, ŞEKİL LİSTESİ, ÇİZELGE LİSTESİ
+# ==============================================================================
+h1("İÇİNDEKİLER")
+toc_items = [
+    "BEYAN",
+    "ÜRETKEN YAPAY ZEKA KULLANIM BEYANI",
+    "TEŞEKKÜR",
+    "ŞEKİL LİSTESİ",
+    "ÇİZELGE LİSTESİ",
+    "KISALTMALAR",
+    "SİMGELER",
+    "ÖZET",
+    "ABSTRACT",
+    "1. GİRİŞ",
+    "   1.1. Problemin Tanımı",
+    "   1.2. Sistematik Literatür Özeti (PRISMA Yaklaşımı)",
+    "   1.3. Tezin Amacı ve Literatüre Katkısı",
+    "2. MATERYAL VE YÖNTEM",
+    "   2.1. Sistem Mimarisi",
+    "   2.2. Hibrit Ölçüm Yöntemi (ICMP → HTTPS/443)",
+    "   2.3. EWMA Dinamik Eşik ve Anomali Tespiti",
+    "   2.4. Otomatik Ağ Geçidi Yönlendirme ve Güvenlik Modları",
+    "   2.5. FAIR Veri Yönetimi, Standartlar ve Proje/Risk Yönetimi",
+    "3. SİSTEM TASARIMI VE UYGULAMASI",
+    "   3.1. Yazılım Modülleri",
+    "   3.2. Yerel Web İzleme Paneli ve Yedek Ağ Geçidi Yapılandırması",
+    "   3.3. Uygulamada Karşılaşılan Uyumsuzluklar ve Çözüm Yöntemleri",
+    "4. BULGULAR VE TARTIŞMA",
+    "   4.1. Gerçek Saha Ölçüm Bulguları (13–29 Aralık 2026)",
+    "   4.2. EWMA Dinamik Eşik ve Aksiyon Tetikleme Analizi",
+    "   4.3. Grafikteki Ani Değişimlerin Kök Neden Analizi ve Veri Kayıtlarından Çıkarılan Sonuçlar",
+    "5. SONUÇLAR VE ÖNERİLER",
+    "6. KAYNAKLAR",
+    "7. EKLER",
+    "   7.1. EK 1: Yapılandırma Dosyası Örneği (ayarlar.json)",
+    "   7.2. EK 2: Cloudflare D1 Veritabanı Şeması (schema.sql)",
+    "ÖZGEÇMİŞ",
+]
+for item in toc_items:
+    p = doc.add_paragraph()
+    p.paragraph_format.line_spacing = 1.15
+    p.paragraph_format.space_after = Pt(2)
+    r = p.add_run(item)
+    r.font.name = "Times New Roman"
+    r.font.size = Pt(11)
+    if not item.startswith("   "):
+        r.bold = True
+
+h1("ŞEKİL LİSTESİ")
+fig_items = [
+    "Şekil 2.1. Hibrit Ağ Gözlemci Sistem Mimarisi Blok Şeması",
+    "Şekil 2.2. Hibrit Ölçüm ve EWMA Anomali Tespit Veri Akış Şeması",
+    "Şekil 3.1. Yerel Ağ Gözlemci Web Paneli (http://127.0.0.1:8080) Canlı Ekran Görüntüsü",
+    "Şekil 4.1. Ölçüm Yöntemlerinin Dağılımı ve Cihazlara Göre Ortalama RTT Karşılaştırması",
+    "Şekil 4.2. Gerçek Saha Verisinde RTT ve EWMA Dinamik Eşik Takibi",
+    "Şekil 4.3. Tetiklenen Aksiyon Türlerinin Dağılımı",
+    "Şekil 4.4. Saatlik Dilimlere Göre Tespit Edilen Anomali Dağılımı",
+]
+for item in fig_items:
+    p = doc.add_paragraph()
+    p.paragraph_format.line_spacing = 1.25
+    p.paragraph_format.space_after = Pt(4)
+    r = p.add_run(item)
+    r.font.name = "Times New Roman"
+    r.font.size = Pt(11)
+
+h1("ÇİZELGE LİSTESİ")
+tbl_items = [
+    "Çizelge 0.1. Tezde Kullanılan Kısaltmalar",
+    "Çizelge 0.2. Tezde Kullanılan Simgeler",
+    "Çizelge 2.1. Proje Risk Analizi ve Azaltma Stratejileri",
+    "Çizelge 3.1. Yazılım Modülleri ve Görevleri",
+    "Çizelge 3.2. Cloudflare Workers ve D1 Ücretsiz ile Ücretli Plan Karşılaştırması",
+    "Çizelge 4.1. Windows (Gökmen) ve Kali Linux (kali) Gerçek Saha Ölçüm İstatistikleri",
+    "Çizelge 4.2. Tetiklenen Aksiyon Türlerinin Dağılımı (Toplam = 87)",
+    "Çizelge 4.3. Saatlik Veri Kayıtlarına Göre En Yoğun Anomali ve Gecikme Dönemleri",
+]
+for item in tbl_items:
+    p = doc.add_paragraph()
+    p.paragraph_format.line_spacing = 1.25
+    p.paragraph_format.space_after = Pt(4)
+    r = p.add_run(item)
+    r.font.name = "Times New Roman"
+    r.font.size = Pt(11)
+
+# ==============================================================================
 # KISALTMALAR VE SİMGELER
 # ==============================================================================
 h1("KISALTMALAR")
@@ -640,6 +726,7 @@ body(
     "oluşmaktadır. Bu bulgular, sabit eşik yerine EWMA tabanlı dinamik eşik ve ardışık doğrulama "
     "kullanımının neden zorunlu olduğunu deneysel olarak kanıtlamaktadır."
 )
+add_figure("tez/sekiller/sekil_4_4_saatlik.png", "Şekil 4.4. Saatlik Dilimlere Göre Tespit Edilen Anomali Dağılımı")
 
 # ==============================================================================
 # 5. SONUÇLAR VE ÖNERİLER (ŞEKİL VE ÇİZELGE YOK - KILAVUZ KURALI)
