@@ -522,7 +522,17 @@ body(
     "karakterlerinin systemd betiklerinde oluşturduğu uyumsuzluk, LF dönüşümü ve systemd kaynak "
     "limitleriyle (CPUQuota=%5, Nice=10) çözülmüştür. (4) Çoklu cihaz verilerinin merkezi olarak "
     "toplanması için Cloudflare Workers + D1 entegrasyonu yapılandırılmış ve Bearer token ile "
-    "güvenli hale getirilmiştir."
+    "güvenli hale getirilmiştir. (5) Cloudflare D1 Ücretsiz Kota ve İlk Senkronizasyon (Backfill) "
+    "Yönetimi: Cloudflare D1 ücretsiz katmanı günlük 100.000 satır yazma (rows written) ve "
+    "Workers günlük 100.000 istek hakkı sunmaktadır. 24 Aralık 2026'da bulut entegrasyonu ilk "
+    "kez etkinleştirildiğinde, 11 günde yerel veritabanında biriken ~25.000 ölçümün (tablo + "
+    "2 indeks nedeniyle kayıt başına ~3 satır yazma) tek seferde aktarılması sonucu tek seferlik "
+    "%99 yazma kotası uyarısı gözlemlenmiştir. Normal günlük akışta ise 60 saniyelik toplu "
+    "gönderimle kotanın yalnızca %15–20'si kullanılmaktadır. Kurumsal dağıtımlarda bu durumun "
+    "iki pratik çözümü vardır: (a) kurulum anında Cloudflare bağlantısını ilk günden etkinleştirerek "
+    "birikmiş veri oluşmasını önlemek, (b) mevcut bir veritabanı varsa ya kurulum gününü başlangıç "
+    "kabul etmek ya da kuyruk mekanizmasının günlük 100.000 yazma sınırına kadar kademeli aktarım "
+    "yaparak eski kayıtları birkaç gün içinde tamamen eritmesini sağlamaktır."
 )
 
 # ==============================================================================
@@ -632,9 +642,13 @@ body(
     "senkronizasyonunun %99,97 doğrulukla çalıştığını kanıtlamıştır."
 )
 body(
-    "Sürdürülebilir kalkınma perspektifinden bakıldığında, sistemin yalnızca standart kütüphane "
-    "ile düşük öncelikli çalışması ve sunucusuz (serverless) bulut altyapısı kullanması enerji "
-    "tüketimini ve donanım maliyetini minimize etmektedir. Girişimcilik ve yenilikçilik açısından "
+    "Sürdürülebilir kalkınma ve maliyet optimizasyonu perspektifinden bakıldığında, sistemin "
+    "yalnızca standart kütüphane ile düşük öncelikli çalışması, ek sunucu donanımı gerektirmemesi "
+    "ve küresel web trafiğinin yaklaşık beşte birini taşıyan Cloudflare'in ücretsiz Workers/D1 "
+    "katmanından faydalanması enerji tüketimini ve altyapı maliyetini sıfıra yakın tutmaktadır. "
+    "Kurumsal ölçekte her istemci/birim için ayrı ücretsiz hesap veya kademeli kuyruk yönetimiyle "
+    "hem yüksek güvenilirlik hem de sürdürülebilir düşük maliyet bir arada sağlanabilmektedir. "
+    "Girişimcilik ve yenilikçilik açısından "
     "sistem; KOBİ'ler, uzaktan çalışan ekipler ve çoklu internet hattına (fiber + 4G/5G yedek) "
     "sahip işletmeler için düşük maliyetli bir SD-WAN / bağlantı sürekliliği ürününe dönüştürülme "
     "potansiyeline sahiptir. Yeniden üretilebilirlik (reproducibility) ilkesi gereği tüm kaynak "
