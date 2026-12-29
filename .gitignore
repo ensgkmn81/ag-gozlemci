@@ -1,0 +1,19 @@
+# Hassas ayarlar (Cloudflare token vb.) - yerine ayarlar.ornek.json takip edilir
+sistem/ayarlar.json
+
+# Veritabani ve log dosyalari
+sistem/ag_verileri.db
+sistem/ag_verileri.db-shm
+sistem/ag_verileri.db-wal
+sistem/logs/
+
+# Python ve sanal ortamlar
+__pycache__/
+*.pyc
+.venv/
+tez/.venv/
+
+# Gecici / diger klasorler
+.freebuff/
+odev3/
+~$*.docx

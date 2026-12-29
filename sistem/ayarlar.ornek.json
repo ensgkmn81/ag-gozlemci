@@ -1,0 +1,48 @@
+{
+  "cihaz_adi": "",
+  "veritabani": "ag_verileri.db",
+  "log_klasoru": "logs",
+  "kilit_portu": 47811,
+  "olcum": {
+    "aralik_sn": 5,
+    "icmp_hedef": "1.1.1.1",
+    "icmp_zaman_asimi_ms": 1000,
+    "https_hedef": "1.1.1.1",
+    "https_port": 443,
+    "https_sni": "one.one.one.one",
+    "https_zaman_asimi_ms": 2000,
+    "tls_el_sikisma": true,
+    "icmp_gecis_hata_sayisi": 2,
+    "icmp_tekrar_kontrol_sn": 300
+  },
+  "anomali": {
+    "ewma_alfa": 0.1,
+    "sigma_katsayi": 3.0,
+    "min_esik_ms": 80,
+    "isinma_ornek_sayisi": 20,
+    "isinma_esik_ms": 300,
+    "ardisik_anomali": 3,
+    "ardisik_kayip": 3,
+    "kayip_pencere": 20,
+    "kayip_orani_esik": 0.3
+  },
+  "aksiyon": {
+    "mod": "SIMULASYON",
+    "bekleme_sn": 300,
+    "birincil_gateway": "",
+    "yedek_gateway": "",
+    "arayuz": ""
+  },
+  "cloudflare": {
+    "etkin": false,
+    "url": "https://ag-gozlemci.<hesap>.workers.dev/ingest",
+    "token": "BURAYA_API_TOKEN",
+    "gonderim_aralik_sn": 60,
+    "paket_boyutu": 200
+  },
+  "panel": {
+    "host": "127.0.0.1",
+    "port": 8080
+  },
+  "saklama_gun": 30
+}

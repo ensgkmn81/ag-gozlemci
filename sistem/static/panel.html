@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ağ Gözlemci Paneli</title>
+<style>
+  :root { --bg:#0f1419; --kart:#1a2129; --yazi:#e6e6e6; --soluk:#8a96a3; --yesil:#3fb950; --kirmizi:#f85149; --sari:#d29922; --mavi:#58a6ff; --mor:#bc8cff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--yazi); }
+  header { padding:16px 24px; display:flex; align-items:center; gap:12px; border-bottom:1px solid #2a323c; }
+  header h1 { font-size:18px; margin:0; flex:1; }
+  .rozet { padding:4px 10px; border-radius:12px; font-size:12px; font-weight:600; }
+  main { padding:20px 24px; max-width:1200px; margin:auto; }
+  .kartlar { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
+  .kart { background:var(--kart); border-radius:10px; padding:14px; }
+  .kart .b { color:var(--soluk); font-size:12px; text-transform:uppercase; letter-spacing:.5px; }
+  .kart .d { font-size:22px; font-weight:600; margin-top:6px; }
+  .kart .a { color:var(--soluk); font-size:12px; margin-top:4px; }
+  .hata { color:var(--kirmizi); margin:0 0 12px; font-size:13px; }
+  section { background:var(--kart); border-radius:10px; padding:14px; margin-top:16px; }
+  section h2 { font-size:14px; margin:0 0 10px; display:flex; align-items:center; gap:8px; }
+  canvas { width:100%; height:280px; display:block; }
+  select { background:#0f1419; color:var(--yazi); border:1px solid #2a323c; border-radius:6px; padding:3px 6px; margin-left:auto; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid #2a323c; vertical-align:top; }
+  th { color:var(--soluk); font-weight:500; }
+  td.k { font-family:Consolas, monospace; font-size:12px; color:var(--soluk); word-break:break-all; }
+  .lejant span { font-size:12px; color:var(--soluk); margin-right:12px; }
+  .lejant i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ağ Gözlemci Paneli <span id="cihaz" style="color:var(--soluk);font-weight:400"></span></h1>
+  <span id="calisma" class="rozet">…</span>
+  <span id="aksmod" class="rozet">…</span>
+</header>
+<main>
+  <p id="panelHata" class="hata" role="alert" hidden></p>
+  <div class="kartlar">
+    <div class="kart"><div class="b">Ölçüm yöntemi</div><div class="d" id="yontem">-</div><div class="a" id="yontemA"></div></div>
+    <div class="kart"><div class="b">Son RTT</div><div class="d" id="rtt">-</div><div class="a" id="esik"></div></div>
+    <div class="kart"><div class="b">Kayıp (pencere)</div><div class="d" id="kayip">-</div><div class="a" id="kayipA"></div></div>
+    <div class="kart"><div class="b">Son 1 saat ort.</div><div class="d" id="ort">-</div><div class="a" id="minmax"></div></div>
+    <div class="kart"><div class="b">Gateway</div><div class="d" id="gw" style="font-size:16px">-</div><div class="a" id="gwA"></div></div>
+    <div class="kart"><div class="b">Cloudflare kuyruğu</div><div class="d" id="kuyruk">-</div><div class="a" id="cf"></div></div>
+  </div>
+
+  <section>
+    <h2>RTT (ms)
+      <select id="aralik">
+        <option value="15">15 dk</option><option value="60" selected>1 saat</option>
+        <option value="360">6 saat</option><option value="1440">24 saat</option>
+      </select>
+    </h2>
+    <div class="lejant">
+      <span><i style="background:var(--mavi)"></i>ICMP</span>
+      <span><i style="background:var(--mor)"></i>HTTPS/443</span>
+      <span><i style="background:var(--sari)"></i>Dinamik eşik</span>
+      <span><i style="background:var(--kirmizi)"></i>Kayıp / anomali</span>
+    </div>
+    <canvas id="grafik"></canvas>
+  </section>
+
+  <section>
+    <h2>Aksiyon kayıtları</h2>
+    <table>
+      <thead><tr><th>Zaman</th><th>Neden</th><th>Mod</th><th>Sonuç</th><th>Komut / Detay</th></tr></thead>
+      <tbody id="aksiyonlar"><tr><td colspan="5">Kayıt yok</td></tr></tbody>
+    </table>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const renk = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const ms = v => v == null ? '-' : v.toFixed(1) + ' ms';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function rozet(el, metin, r) { el.textContent = metin; el.style.background = r + '33'; el.style.color = r; }
+
+async function jsonGet(url) {
+  const yanit = await fetch(url);
+  const veri = await yanit.json();
+  if (!yanit.ok) throw new Error(veri.hata || `HTTP ${yanit.status}`);
+  return veri;
+}
+
+async function durumYukle() {
+  const d = await jsonGet('/api/durum');
+  $('cihaz').textContent = d.cihaz ? '· ' + d.cihaz : '';
+  rozet($('calisma'), d.gozlemci_calisiyor ? 'Gözlemci çalışıyor' : 'Gözlemci durmuş', renk(d.gozlemci_calisiyor ? '--yesil' : '--kirmizi'));
+  rozet($('aksmod'), d.aksiyon_modu || '-', renk(d.aksiyon_modu === 'GERCEK' ? '--kirmizi' : '--sari'));
+  $('yontem').textContent = d.olcum_modu || '-';
+  $('yontemA').textContent = d.olcum_modu === 'HTTPS' ? 'ICMP engelli, 443 üzerinden ölçülüyor' : (d.olcum_modu ? 'Ping yanıt veriyor' : '');
+  $('rtt').textContent = ms(d.son_rtt_ms);
+  $('rtt').style.color = d.son_rtt_ms == null ? renk('--kirmizi') : (d.esik_ms && d.son_rtt_ms > d.esik_ms ? renk('--sari') : '');
+  $('esik').textContent = 'Eşik: ' + ms(d.esik_ms);
+  $('kayip').textContent = d.kayip_orani == null ? '-' : (d.kayip_orani * 100).toFixed(0) + ' %';
+  const s = d.son_1_saat || {};
+  $('kayipA').textContent = s.n ? `Son 1 saat: ${s.kayip || 0}/${s.n} kayıp` : '';
+  $('ort').textContent = ms(s.ort);
+  $('minmax').textContent = s.n ? `min ${ms(s.mn)} · max ${ms(s.mx)} · ${s.anomali || 0} anomali` : '';
+  $('gw').textContent = d.aktif_gateway || '-';
+  $('gwA').textContent = `Birincil: ${d.birincil_gateway || '-'} · Yedek: ${d.yedek_gateway || '-'}`;
+  $('kuyruk').textContent = d.gonderilmemis ?? '-';
+  $('cf').textContent = d.cloudflare_etkin ? 'Gönderim etkin' : 'Gönderim kapalı';
+}
+
+async function grafikYukle() {
+  const veri = await jsonGet('/api/olcumler?dakika=' + $('aralik').value);
+  const c = $('grafik'), dpr = window.devicePixelRatio || 1;
+  c.width = c.clientWidth * dpr; c.height = c.clientHeight * dpr;
+  const g = c.getContext('2d'); g.scale(dpr, dpr);
+  const W = c.clientWidth, H = c.clientHeight, sol = 44, alt = 22, ust = 8;
+  g.clearRect(0, 0, W, H);
+  g.font = '11px Segoe UI'; g.fillStyle = renk('--soluk');
+  if (!veri.length) { g.fillText('Henüz veri yok', W / 2 - 40, H / 2); return; }
+
+  const t0 = veri[0].ts, t1 = Math.max(veri[veri.length - 1].ts, t0 + 1);
+  let ymax = 10;
+  for (const v of veri) ymax = Math.max(ymax, v.rtt_ms || 0, v.esik_ms || 0);
+  ymax *= 1.1;
+  const X = t => sol + (t - t0) / (t1 - t0) * (W - sol - 8);
+  const Y = y => ust + (1 - y / ymax) * (H - ust - alt);
+
+  g.strokeStyle = '#2a323c'; g.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = ymax * i / 4; g.beginPath(); g.moveTo(sol, Y(y)); g.lineTo(W - 8, Y(y)); g.stroke();
+    g.fillText(y.toFixed(0), 4, Y(y) + 4);
+  }
+  for (let i = 0; i <= 4; i++) {
+    const t = t0 + (t1 - t0) * i / 4;
+    g.fillText(new Date(t * 1000).toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'}), X(t) - 14, H - 6);
+  }
+  // kayıplar: kırmızı dikey çizgi
+  g.strokeStyle = renk('--kirmizi') + '88';
+  for (const v of veri) if (!v.basarili) { g.beginPath(); g.moveTo(X(v.ts), ust); g.lineTo(X(v.ts), H - alt); g.stroke(); }
+  // eşik çizgisi
+  g.strokeStyle = renk('--sari'); g.setLineDash([4, 4]); g.beginPath();
+  let ilk = true;
+  for (const v of veri) if (v.esik_ms != null) { ilk ? g.moveTo(X(v.ts), Y(v.esik_ms)) : g.lineTo(X(v.ts), Y(v.esik_ms)); ilk = false; }
+  g.stroke(); g.setLineDash([]);
+  // RTT çizgisi (yönteme göre renk)
+  g.lineWidth = 1.5;
+  for (let i = 1; i < veri.length; i++) {
+    const a = veri[i - 1], b = veri[i];
+    if (a.rtt_ms == null || b.rtt_ms == null) continue;
+    g.strokeStyle = renk(b.yontem === 'HTTPS' ? '--mor' : '--mavi');
+    g.beginPath(); g.moveTo(X(a.ts), Y(a.rtt_ms)); g.lineTo(X(b.ts), Y(b.rtt_ms)); g.stroke();
+  }
+  g.fillStyle = renk('--kirmizi');
+  for (const v of veri) if (v.anomali && v.rtt_ms != null) { g.beginPath(); g.arc(X(v.ts), Y(v.rtt_ms), 2.5, 0, 7); g.fill(); }
+}
+
+async function aksiyonYukle() {
+  const a = await jsonGet('/api/aksiyonlar?limit=50');
+  $('aksiyonlar').innerHTML = a.length ? a.map(r => `<tr>
+    <td>${esc(r.zaman.replace('T', ' ').slice(0, 19))}</td><td>${esc(r.neden)}</td><td>${esc(r.mod)}</td>
+    <td style="color:${renk(r.sonuc === 'HATA' ? '--kirmizi' : r.sonuc === 'BASARILI' ? '--yesil' : '--sari')}">${esc(r.sonuc)}</td>
+    <td class="k">${esc(r.komut || '')}<br>${esc(r.detay)}</td></tr>`).join('') : '<tr><td colspan="5">Kayıt yok</td></tr>';
+}
+
+async function yenile() {
+  try { await Promise.all([durumYukle(), grafikYukle(), aksiyonYukle()]); }
+  catch (e) {
+    $('panelHata').textContent = 'Panel verileri alınamadı: ' + e.message;
+    $('panelHata').hidden = false;
+    rozet($('calisma'), 'Panel bağlantı hatası', renk('--kirmizi'));
+    return;
+  }
+  $('panelHata').hidden = true;
+}
+$('aralik').onchange = yenile;
+window.onresize = yenile;
+yenile(); setInterval(yenile, 5000);
+</script>
+</body>
+</html>

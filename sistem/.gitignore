@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+ag_verileri.db
+ag_verileri.db-wal
+ag_verileri.db-shm
+logs/
+cloudflare/node_modules/
+cloudflare/.wrangler/

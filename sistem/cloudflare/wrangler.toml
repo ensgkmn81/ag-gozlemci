@@ -1,0 +1,12 @@
+name = "ag-gozlemci"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+# 1) npx wrangler d1 create ag-gozlemci-db   -> çıkan database_id'yi aşağıya yapıştır
+# 2) npx wrangler d1 execute ag-gozlemci-db --remote --file=schema.sql
+# 3) npx wrangler secret put API_TOKEN        -> ayarlar.json'daki "token" ile aynı olmalı
+# 4) npx wrangler deploy
+[[d1_databases]]
+binding = "DB"
+database_name = "ag-gozlemci-db"
+database_id = "0e861d9c-fbf1-489d-97be-f3cee25780ce"
