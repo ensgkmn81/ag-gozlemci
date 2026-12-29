@@ -583,6 +583,42 @@ add_table(
 )
 add_figure("tez/sekiller/sekil_4_3_aksiyon.png", "Şekil 4.3. Tetiklenen Aksiyon Türlerinin Dağılımı")
 
+h2("4.3. Grafikteki Ani Değişimlerin Kök Neden Analizi ve Veri Kayıtlarından Çıkarılan Sonuçlar")
+body(
+    "Tutulan 31.252 başarılı RTT kaydının yüzdelik dağılımı incelendiğinde medyan gecikmenin "
+    "(P50) 31,38 ms, P95 değerinin 117,00 ms ve P99 değerinin 1040,57 ms olduğu belirlenmiştir. "
+    "Medyan değerin 31,38 ms olmasına karşın P99 değerinin 1 saniyeyi aşması, ağın normal "
+    "koşullarda kararlı olduğunu ancak belirli zaman aralıklarında şiddetli ani sıçramalar "
+    "(spike) yaşadığını göstermektedir. Saatlik bazda en yoğun anomali dönemleri Çizelge 4.3'te "
+    "özetlenmiştir."
+)
+add_table(
+    "Çizelge 4.3. Saatlik Veri Kayıtlarına Göre En Yoğun Anomali ve Gecikme Dönemleri",
+    ["Saat Dilimi", "Ölçüm Sayısı", "Ort. RTT (ms)", "Anomali Sayısı", "Kayıp Sayısı"],
+    [
+        ["14:00 – 14:59", "3.296", "213,0", "802", "413"],
+        ["15:00 – 15:59", "3.410", "61,3", "354", "152"],
+        ["21:00 – 21:59", "948", "150,6", "330", "137"],
+        ["11:00 – 11:59", "3.102", "59,8", "289", "19"],
+        ["12:00 – 12:59", "3.975", "55,4", "274", "41"],
+    ]
+)
+body(
+    "Veri kayıtları ile zaman serisi grafiği birlikte incelendiğinde, grafikteki ani değişimlerin "
+    "dört temel kök nedenden kaynaklandığı sonucuna ulaşılmıştır: (1) Bant Genişliği Doygunluğu "
+    "ve Bufferbloat: Örneğin 25 Aralık 2026 saat 14:07–14:38 aralığında yoğun indirme trafiği "
+    "sırasında yönlendirici tamponlarının dolmasıyla RTT 31 ms bandından 1993–2015 ms seviyesine "
+    "fırlamış ve paket kaybı %55–%80'e çıkmıştır. (2) Günün Yoğun Kullanım Saatleri: Saat 14:00 "
+    "(213,0 ms) ve akşam 21:00 (150,6 ms) dilimlerinde paylaşımlı ağ tıkanıklığı nedeniyle ortalama "
+    "gecikme normalin 4–6 katına çıkmaktadır. (3) Kablosuz (Wi-Fi) Girişim ve Yeniden İletim: "
+    "Kısa süreli sinyal dalgalanmaları tekil 150–400 ms sıçramalara yol açmakta, ancak EWMA "
+    "dinamik eşiği ve 3 ardışık ölçüm kuralı sayesinde yanlış alarm üretmeden elenmektedir. "
+    "(4) Ağ Geçişleri ve Cihaz Uyanma Anları: Kampüs/ev ağı değişimleri veya bilgisayarın uykudan "
+    "uyanması sırasında ICMP'den HTTPS/443'e geçiş anında kısa süreli kesinti kayıtları "
+    "oluşmaktadır. Bu bulgular, sabit eşik yerine EWMA tabanlı dinamik eşik ve ardışık doğrulama "
+    "kullanımının neden zorunlu olduğunu deneysel olarak kanıtlamaktadır."
+)
+
 # ==============================================================================
 # 5. SONUÇLAR VE ÖNERİLER (ŞEKİL VE ÇİZELGE YOK - KILAVUZ KURALI)
 # ==============================================================================
