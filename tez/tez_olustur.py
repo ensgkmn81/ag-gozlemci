@@ -564,12 +564,13 @@ body(
     "Bu zafiyeti gidermek amacıyla projede tarafımızca Tavan Korumalı (Üst Sınırlı) EWMA "
     "Eşikleme iyileştirmesi geliştirilmiş ve sisteme entegre edilmiştir: "
     "E_t = min(max(E_min, μ_t + k · σ_t), max(E_min, c · μ_t)). Burada c (tavan_katsayi) "
-    "yapılandırılabilir bir hiperparametredir. Wi-Fi ve kampüs ağlarındaki doğal dalgalanmaları "
-    "yanlış alarma dönüştürmeden gerçek yavaşlamaları yakalamak için en verimli varsayılan "
-    "değer c = 3,0 olarak belirlenmiştir (μ_t = 60 ms için en fazla 180 ms tavan). Gecikmeye "
-    "çok daha hassas kablolu/fiber veya gerçek zamanlı (VoIP/canlı yayın) ortamlarda ise "
-    "ayarlar.json üzerinden c = 2,0 veya c = 2,25 gibi daha sıkı değerler seçilebilmektedir. "
-    "Yöntemlerin karşılaştırması Çizelge 2.1'de sunulmuştur."
+    "yapılandırılabilir bir hiperparametredir. Kablosuz (Wi-Fi ve kampüs) ağlardaki doğal sinyal "
+    "dalgalanmalarını yanlış alarma dönüştürmeden gerçek yavaşlamaları yakalamak için c = 3,0, "
+    "fiziksel girişimin bulunmadığı daha kararlı kablolu (Ethernet/fiber) ağlarda ise daha yüksek "
+    "hassasiyet sağlamak amacıyla c = 2,25 kullanılmasına karar verilmiştir (μ_t = 60 ms için "
+    "kablosuzda 180 ms, kabloluda 135 ms tavan). Ayrıca bu katsayı, ağ profiline ve kullanıcı "
+    "tercihine göre ayarlar.json dosyasındaki 'tavan_katsayi' parametresi üzerinden isteğe bağlı "
+    "olarak değiştirilebilmektedir. Yöntemlerin karşılaştırması Çizelge 2.1'de sunulmuştur."
 )
 add_table(
     "Çizelge 2.1. Anomali Tespit Yöntemlerinin Karşılaştırılması",
