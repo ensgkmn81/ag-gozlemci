@@ -285,6 +285,7 @@ fig_items = [
     "Şekil 2.2. Hibrit Ölçüm ve EWMA Anomali Tespit Veri Akış Şeması",
     "Şekil 3.1. Yerel Ağ Gözlemci Web Paneli (http://127.0.0.1:8080) Canlı Ekran Görüntüsü",
     "Şekil 3.2. Kali Linux (systemd) Ortamında Yerel Ağ Gözlemci Paneli Canlı Ekran Görüntüsü",
+    "Şekil 3.3. Kablolu Yedek Ağ Geçidi (10.63.201.191) Üzerinde ICMP ve HTTPS/443 Geçişi Canlı Panel Görüntüsü",
     "Şekil 4.1. Ölçüm Yöntemlerinin Dağılımı ve Cihazlara Göre Ortalama RTT Karşılaştırması",
     "Şekil 4.2. Gerçek Saha Verisinde RTT ve EWMA Dinamik Eşik Takibi",
     "Şekil 4.3. Tetiklenen Aksiyon Türlerinin Dağılımı",
@@ -532,7 +533,17 @@ body(
     "(icmp_tekrar_kontrol_sn) bir kez ICMP'nin yeniden açılıp açılmadığı kontrol edilmektedir. "
     "ICMP yanıt verirse sistem otomatik olarak düşük maliyetli ICMP moduna geri dönmektedir. "
     "Aynı turda hem ICMP hem HTTPS başarısız olursa ölçüm 'YOK' (paket kaybı) olarak "
-    "işaretlenmektedir. Veri akış şeması Şekil 2.2'de gösterilmiştir."
+    "işaretlenmektedir. OSI referans modeli açısından bakıldığında; kablolu Ethernet (IEEE 802.3) "
+    "ve kablosuz Wi-Fi (IEEE 802.11) erişimi Katman 1–2 (Fiziksel ve Veri Bağı Katmanı) düzeyinde "
+    "ayrışmakta olup kablolu ortamda radyo girişimi olmadığı için daha düşük gecikme varyansı "
+    "elde edilmektedir (bu nedenle kablolu ağda c = 2,25, kablosuz ağda c = 3,0 tavan katsayısı "
+    "tercih edilmiştir). Ölçüm protokolleri düzeyinde ise ICMP doğrudan OSI Katman 3'te (Ağ Katmanı) "
+    "çalıştığı için bağlantı kurulumu ve şifreleme yükü içermez, dolayısıyla daha az sistem kaynağı "
+    "tüketir ve daha düşük RTT verir (gerçek veride ICMP ort. 63,71 ms). Buna karşılık HTTPS/443 "
+    "yoklaması OSI Katman 4 (TCP üçlü el sıkışma) ve Katman 7 (TLS 1.3 + SNI) katmanlarını "
+    "kullandığından ek işlem/el sıkışma maliyeti getirir (gerçek veride HTTPS ort. 69,34 ms), "
+    "ancak Katman 3'te ICMP'nin engellendiği kurumsal ağlarda izleme sürekliliğini garanti eder. "
+    "Veri akış şeması Şekil 2.2'de gösterilmiştir."
 )
 add_figure("tez/sekiller/sekil_2_2_akis.png", "Şekil 2.2. Hibrit Ölçüm ve EWMA Anomali Tespit Veri Akış Şeması")
 
@@ -686,6 +697,12 @@ body(
     "tetiklenen anomali kayıtlarını gösteren panel görüntüsü Şekil 3.2'de yer almaktadır."
 )
 add_figure("tez/sekiller/sekil_3_2_kali.png", "Şekil 3.2. Kali Linux (systemd) Ortamında Yerel Ağ Gözlemci Paneli Canlı Ekran Görüntüsü")
+body(
+    "Kablolu USB yedek ağ geçidi (Ethernet 2 — 10.63.201.191) bağlandığında sistemin aktif "
+    "ağ geçidini algıladığı ve ICMP ile HTTPS/443 ölçümleri arasındaki geçişi canlı grafik "
+    "üzerinde (24–26 ms RTT bandında) yansıttığı görünüm Şekil 3.3'te sunulmuştur."
+)
+add_figure("tez/sekiller/sekil_3_3_kablolu.png", "Şekil 3.3. Kablolu Yedek Ağ Geçidi (10.63.201.191) Üzerinde ICMP ve HTTPS/443 Geçişi Canlı Panel Görüntüsü")
 
 h2("3.3. Uygulamada Karşılaşılan Uyumsuzluklar ve Çözüm Yöntemleri")
 body(
