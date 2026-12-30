@@ -283,9 +283,12 @@ h1("ŞEKİL LİSTESİ")
 fig_items = [
     "Şekil 2.1. Hibrit Ağ Gözlemci Sistem Mimarisi Blok Şeması",
     "Şekil 2.2. Hibrit Ölçüm ve EWMA Anomali Tespit Veri Akış Şeması",
-    "Şekil 3.1. Yerel Ağ Gözlemci Web Paneli (http://127.0.0.1:8080) Canlı Ekran Görüntüsü",
-    "Şekil 3.2. Kali Linux (systemd) Ortamında Yerel Ağ Gözlemci Paneli Canlı Ekran Görüntüsü",
-    "Şekil 3.3. Kablolu Yedek Ağ Geçidi (10.63.201.191) Üzerinde ICMP ve HTTPS/443 Geçişi Canlı Panel Görüntüsü",
+    "Şekil 3.1. Windows — Kablolu İnternet (10.63.201.191) Üzerinde ICMP Protokolü Canlı Panel Görüntüsü",
+    "Şekil 3.2. Kali Linux — Kablolu İnternet Üzerinde ICMP Protokolü Canlı Panel Görüntüsü",
+    "Şekil 3.3. Windows — Kablosuz Kısıtlamasız Dış Ağ (Mobil Veri) Üzerinde ICMP Protokolü Canlı Panel Görüntüsü",
+    "Şekil 3.4. Kali Linux — Kablosuz Kısıtlamasız Dış Ağ (Mobil Veri) Üzerinde ICMP Protokolü Canlı Panel Görüntüsü",
+    "Şekil 3.5. Windows — Kablosuz Güvenlikli Kurumsal Ağ (Eduroam) Üzerinde HTTPS/443 Protokolü Canlı Panel Görüntüsü",
+    "Şekil 3.6. Kali Linux — Kablosuz Güvenlikli Kurumsal Ağ (Eduroam) Üzerinde HTTPS/443 Protokolü Canlı Panel Görüntüsü",
     "Şekil 4.1. Ölçüm Yöntemlerinin Dağılımı ve Cihazlara Göre Ortalama RTT Karşılaştırması",
     "Şekil 4.2. Gerçek Saha Verisinde RTT ve EWMA Dinamik Eşik Takibi",
     "Şekil 4.3. Tetiklenen Aksiyon Türlerinin Dağılımı",
@@ -685,24 +688,22 @@ body(
     "Gözlemci sürecinden bağımsız olarak çalışan app.py yerel web sunucusu (http://127.0.0.1:8080), "
     "SQLite WAL veritabanından salt-okunur sorgularla anlık ölçüm yöntemini, son RTT değerini, "
     "EWMA dinamik eşiğini, kayıp oranını, aktif/yedek ağ geçitlerini ve Cloudflare gönderim "
-    "kuyruğunu canlı olarak görselleştirmektedir. Gerçek ortamda Wi-Fi (10.140.138.191) birincil "
-    "ağ geçidi ve telefon USB paylaşımı (Ethernet 2 — 10.63.201.191) yedek ağ geçidi olarak "
-    "yapılandırılmış olup sistemin canlı panel görüntüsü Şekil 3.1'de sunulmuştur."
+    "kuyruğunu canlı olarak görselleştirmektedir. Sistemin öncelikli olarak OSI Katman 3 (ICMP) "
+    "protokolünü kullandığını ve yalnızca güvenlik kısıtlaması bulunan ağlarda otomatik olarak "
+    "HTTPS/443 (Katman 4/7) protokolüne geçtiğini deneysel olarak kanıtlamak amacıyla hem Windows "
+    "hem de Kali Linux (systemd) üzerinde üç farklı ağ senaryosu (toplam 6 durum) test edilmiştir:"
 )
-add_figure("tez/sekiller/sekil_3_1_panel.png", "Şekil 3.1. Yerel Ağ Gözlemci Web Paneli (http://127.0.0.1:8080) Canlı Ekran Görüntüsü")
-body(
-    "Sistemin çapraz platform taşınabilirliğini doğrulamak amacıyla aynı uygulama Kali Linux "
-    "üzerinde systemd servisleri (ag-gozlemci.service ve ag-panel.service) ile kurulmuş ve "
-    "çalıştırılmıştır. Kali Linux ortamında canlı RTT grafiğini, dinamik eşik çizgisini ve "
-    "tetiklenen anomali kayıtlarını gösteren panel görüntüsü Şekil 3.2'de yer almaktadır."
-)
-add_figure("tez/sekiller/sekil_3_2_kali.png", "Şekil 3.2. Kali Linux (systemd) Ortamında Yerel Ağ Gözlemci Paneli Canlı Ekran Görüntüsü")
-body(
-    "Kablolu USB yedek ağ geçidi (Ethernet 2 — 10.63.201.191) bağlandığında sistemin aktif "
-    "ağ geçidini algıladığı ve ICMP ile HTTPS/443 ölçümleri arasındaki geçişi canlı grafik "
-    "üzerinde (24–26 ms RTT bandında) yansıttığı görünüm Şekil 3.3'te sunulmuştur."
-)
-add_figure("tez/sekiller/sekil_3_3_kablolu.png", "Şekil 3.3. Kablolu Yedek Ağ Geçidi (10.63.201.191) Üzerinde ICMP ve HTTPS/443 Geçişi Canlı Panel Görüntüsü")
+body("1. Durum — Kablolu İnternet (ICMP Protokolü): Kısıtlama bulunmayan kablolu bağlantıda (10.63.201.191) her iki işletim sistemi de birincil öncelik olarak düşük maliyetli ICMP protokolü ile ölçüm yapmaktadır (Şekil 3.1 ve Şekil 3.2).")
+add_figure("tez/sekiller/sekil_3_1_win_kablolu_icmp.png", "Şekil 3.1. Windows — Kablolu İnternet (10.63.201.191) Üzerinde ICMP Protokolü Canlı Panel Görüntüsü")
+add_figure("tez/sekiller/sekil_3_2_kali_kablolu_icmp.png", "Şekil 3.2. Kali Linux — Kablolu İnternet Üzerinde ICMP Protokolü Canlı Panel Görüntüsü")
+
+body("2. Durum — Kablosuz Kısıtlamasız Dış Ağ / Mobil Veri (ICMP Protokolü): ICMP engeli bulunmayan kablosuz dış ağda (10.140.138.191) sistem yine öncelikli olarak ICMP protokolünü kullanmaya devam etmektedir (Şekil 3.3 ve Şekil 3.4).")
+add_figure("tez/sekiller/sekil_3_3_win_kablosuz_icmp.png", "Şekil 3.3. Windows — Kablosuz Kısıtlamasız Dış Ağ (Mobil Veri) Üzerinde ICMP Protokolü Canlı Panel Görüntüsü")
+add_figure("tez/sekiller/sekil_3_4_kali_kablosuz_icmp.png", "Şekil 3.4. Kali Linux — Kablosuz Kısıtlamasız Dış Ağ (Mobil Veri) Üzerinde ICMP Protokolü Canlı Panel Görüntüsü")
+
+body("3. Durum — Kablosuz Güvenlikli Kurumsal Ağ / Eduroam (HTTPS/443 Protokolü): ICMP paketlerinin güvenlik duvarı tarafından engellendiği kurumsal ağda sistem otomatik olarak HTTPS/443 moduna geçerek ölçüm sürekliliğini korumaktadır (Şekil 3.5 ve Şekil 3.6).")
+add_figure("tez/sekiller/sekil_3_5_win_eduroam_https.png", "Şekil 3.5. Windows — Kablosuz Güvenlikli Kurumsal Ağ (Eduroam) Üzerinde HTTPS/443 Protokolü Canlı Panel Görüntüsü")
+add_figure("tez/sekiller/sekil_3_6_kali_eduroam_https.png", "Şekil 3.6. Kali Linux — Kablosuz Güvenlikli Kurumsal Ağ (Eduroam) Üzerinde HTTPS/443 Protokolü Canlı Panel Görüntüsü")
 
 h2("3.3. Uygulamada Karşılaşılan Uyumsuzluklar ve Çözüm Yöntemleri")
 body(
