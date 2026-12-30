@@ -301,7 +301,8 @@ h1("ÇİZELGE LİSTESİ")
 tbl_items = [
     "Çizelge 0.1. Tezde Kullanılan Kısaltmalar",
     "Çizelge 0.2. Tezde Kullanılan Simgeler",
-    "Çizelge 2.1. Proje Risk Analizi ve Azaltma Stratejileri",
+    "Çizelge 2.1. Anomali Tespit Yöntemlerinin Karşılaştırılması",
+    "Çizelge 2.2. Proje Risk Analizi ve Azaltma Stratejileri",
     "Çizelge 3.1. Yazılım Modülleri ve Görevleri",
     "Çizelge 3.2. Cloudflare Workers ve D1 Ücretsiz ile Ücretli Plan Karşılaştırması",
     "Çizelge 4.1. Windows (Gökmen) ve Kali Linux (kali) Gerçek Saha Ölçüm İstatistikleri",
@@ -498,40 +499,107 @@ body(
 )
 add_figure("tez/sekiller/sekil_2_1_mimari.png", "Şekil 2.1. Hibrit Ağ Gözlemci Sistem Mimarisi Blok Şeması")
 
-h2("2.2. Hibrit Ölçüm Yöntemi (ICMP → HTTPS/443)")
+h2("2.2. Hibrit Ölçüm Yöntemi (ICMP → HTTPS/443 + TLS)")
 body(
-    "Sistem her 5 saniyede bir 1.1.1.1 hedefine önce yönetici yetkisi gerektirmeyen sistem ping "
-    "komutu ile ICMP yoklaması göndermektedir. ICMP yanıtı alınamadığında aynı tur içerisinde "
-    "1.1.1.1:443 adresine bir TCP soketi açılmakta ve TCP bağlantı kurulum süresi 1 RTT olarak "
-    "ölçülmektedir. Ardından SNI (one.one.one.one) kullanılarak TLS el sıkışma süresi (tls_ms) "
-    "ayrıca kaydedilmektedir. Ardışık 2 turda ICMP başarısız olup HTTPS başarılı olursa sistem "
-    "otomatik olarak HTTPS moduna geçmekte, her 300 saniyede bir ICMP'nin yeniden açılıp "
-    "açılmadığını yoklamaktadır. İki yöntem de başarısız olursa kayıt 'YOK' (kayıp) olarak "
+    "Ağ gecikmesi (RTT — Round-Trip Time) ölçümünde en yaygın protokol IETF RFC 792 ile "
+    "tanımlanan ICMP (Internet Control Message Protocol) Yankı İsteği ve Yankı Yanıtı "
+    "(Echo Request / Echo Reply) mekanizmasıdır [1]. ICMP yalnızca ağ katmanında (Katman 3) "
+    "çalıştığı için işlem ve bant genişliği maliyeti son derece düşüktür. Ancak üniversite "
+    "kampüs ağları (ör. eduroam) ve kurumsal güvenlik duvarları, ağ keşfi ve ICMP tabanlı "
+    "hizmet aksatma saldırılarını önlemek amacıyla ICMP paketlerini sıkça düşürmektedir. Bu "
+    "durumda yalnızca ICMP kullanan geleneksel izleme sistemleri ağı sürekli kesik olarak "
+    "raporlamakta ve işlevsiz kalmaktadır."
+)
+body(
+    "Bu kısıtı aşmak amacıyla çalışmada iki kademeli bir hibrit ölçüm yöntemi tasarlanmıştır. "
+    "Sistem her 5 saniyede bir Cloudflare'in küresel Anycast DNS sunucusu olan 1.1.1.1 hedefine "
+    "önce yönetici yetkisi gerektirmeyen işletim sistemi ping komutu ile ICMP yoklaması "
+    "göndermektedir (zaman aşımı 1000 ms). ICMP yanıtı alınamadığında aynı tur içinde "
+    "1.1.1.1:443 adresine bir TCP soketi açılmaktadır. TCP üçlü el sıkışmasında (SYN → SYN/ACK → ACK) "
+    "istemcinin SYN paketini gönderdiği an ile sunucudan SYN/ACK yanıtını aldığı an arasındaki "
+    "süre tam olarak 1 gidiş-dönüş süresine (1 RTT) karşılık gelmektedir [3]. Böylece HTTPS/443 "
+    "portu açık olduğu sürece ICMP'ye en yakın gerçek ağ gecikmesi elde edilmektedir. TCP "
+    "bağlantısının hemen ardından SNI (Server Name Indication: one.one.one.one) kullanılarak "
+    "TLS 1.3 (RFC 8446) el sıkışması gerçekleştirilmekte ve kriptografik el sıkışma süresi "
+    "(tls_ms) ağ gecikmesinden ayrı olarak kaydedilmektedir [2]."
+)
+body(
+    "Yöntem geçişleri bir durum makinesi (state machine) ile yönetilmektedir: Art arda "
+    "icmp_gecis_hata_sayisi (varsayılan 2) tur boyunca ICMP başarısız olup HTTPS/443 başarılı "
+    "olursa sistem otomatik olarak HTTPS moduna geçmektedir. HTTPS modunda gereksiz ping "
+    "zaman aşımı beklemelerini önlemek için doğrudan 443 portu yoklanmakta, her 300 saniyede "
+    "(icmp_tekrar_kontrol_sn) bir kez ICMP'nin yeniden açılıp açılmadığı kontrol edilmektedir. "
+    "ICMP yanıt verirse sistem otomatik olarak düşük maliyetli ICMP moduna geri dönmektedir. "
+    "Aynı turda hem ICMP hem HTTPS başarısız olursa ölçüm 'YOK' (paket kaybı) olarak "
     "işaretlenmektedir. Veri akış şeması Şekil 2.2'de gösterilmiştir."
 )
 add_figure("tez/sekiller/sekil_2_2_akis.png", "Şekil 2.2. Hibrit Ölçüm ve EWMA Anomali Tespit Veri Akış Şeması")
 
-h2("2.3. EWMA Dinamik Eşik ve Anomali Tespiti")
+h2("2.3. EWMA Dinamik Eşik, Kayan Pencere ve Anomali Tespiti")
 body(
+    "Sabit gecikme eşikleri farklı erişim teknolojilerinde (fiber, Wi-Fi, mobil hotspot) yüksek "
+    "yanlış alarm veya kaçırılan anomali sorununa yol açmaktadır. Bu nedenle çalışmada Roberts "
+    "tarafından istatistiksel süreç kontrolü için geliştirilen Üstel Ağırlıklı Hareketli Ortalama "
+    "(EWMA — Exponentially Weighted Moving Average) yöntemi uygulanmıştır [4]. EWMA, son ölçüme "
+    "α ağırlığını, önceki tüm geçmişin özetine ise (1 − α) ağırlığını vererek O(1) bellek ve "
+    "O(1) işlem karmaşıklığıyla ağın güncel taban gecikmesine sürekli uyum sağlamaktadır. "
     "ICMP ve HTTPS/443 ölçümlerinin taban gecikme karakteristikleri farklı olabileceğinden "
-    "sistem her ölçüm yöntemi için ayrı EWMA istatistikleri tutmaktadır. İlk 20 örnek (ısınma "
-    "dönemi) boyunca sabit 300 ms eşik uygulanmakta, sonrasında t anındaki ortalama (μ_t), "
-    "standart sapma (σ_t) ve dinamik eşik (E_t) şu şekilde hesaplanmaktadır: "
-    "μ_t = α · x_t + (1 - α) · μ_(t-1), σ_t = sqrt(α · (x_t - μ_t)^2 + (1 - α) · σ_(t-1)^2) "
-    "ve E_t = max(E_min, μ_t + k · σ_t). Varsayılan parametreler α = 0,1, k = 3,0 ve E_min = 80 ms "
-    "olarak belirlenmiştir. Üç farklı anomali tetikleyicisi tanımlanmıştır: ardışık 3 kayıp "
-    "(KESINTI), ardışık 3 eşik aşımı (YUKSEK_GECIKME) ve son 20 ölçüm penceresinde %30 üzeri "
-    "kayıp oranı (YUKSEK_KAYIP)."
+    "sistem her ölçüm yöntemi için birbirinden bağımsız EWMA istatistikleri tutmaktadır."
+)
+body(
+    "İlk 20 başarılı örnek (ısınma / warm-up dönemi) boyunca istatistiksel varyans henüz "
+    "oturmadığı için sabit 300 ms eşik uygulanmaktadır. Isınma sonrasında t anındaki ölçüm "
+    "değeri x_t için hareketli ortalama (μ_t), hareketli standart sapma (σ_t) ve dinamik eşik "
+    "(E_t) şu denklemlerle güncellenmektedir: μ_t = α · x_t + (1 − α) · μ_(t−1), "
+    "σ_t = sqrt(α · (x_t − μ_t)^2 + (1 − α) · σ_(t−1)^2) ve E_t = max(E_min, μ_t + k · σ_t). "
+    "Varsayılan parametreler α = 0,1, k = 3,0 (normal dağılımda verilerin %99,7'sini kapsayan "
+    "3-sigma kuralı) ve çok düşük gecikmeli ağlarda gereksiz hassasiyeti önlemek için E_min = 80 ms "
+    "olarak belirlenmiştir. Ayrıca anomali olarak işaretlenen uç değerlerin (outlier) sonraki "
+    "eşiği yapay olarak yukarı çekmemesi için EWMA istatistikleri yalnızca normal ölçümlerle "
+    "güncellenmektedir. Yöntemlerin karşılaştırması Çizelge 2.1'de sunulmuştur."
+)
+add_table(
+    "Çizelge 2.1. Anomali Tespit Yöntemlerinin Karşılaştırılması",
+    ["Yöntem", "Uyum Yeteneği", "Bellek / CPU", "Yanlış Alarm Riski", "Projede Kullanım"],
+    [
+        ["Sabit Eşik", "Yok (statik)", "Çok düşük — O(1)", "Yüksek (ağa göre bozulur)", "Yalnızca ilk 20 örnek (ısınma)"],
+        ["Basit Hareketli Ortalama", "Orta (pencere bağımlı)", "Orta — O(W)", "Orta (ani uç değerden etkilenir)", "Paket kaybı kayan penceresi (W=20)"],
+        ["EWMA Dinamik Eşik", "Yüksek (anlık uyum)", "Çok düşük — O(1)", "Düşük (3-sigma + ardışık onay)", "Ana RTT anomali tespit yöntemi"],
+    ]
+)
+body(
+    "Paket kaybı takibi için sabit boyutlu bir kayan pencere (sliding window, Python "
+    "collections.deque(maxlen=20)) kullanılmaktadır. Tekil Wi-Fi dalgalanmalarında yanlış alarm "
+    "üretilmesini önlemek amacıyla üç ayrı anomali tetikleyicisi tanımlanmıştır: (i) KESINTI: "
+    "ardışık 3 ölçümde hem ICMP hem HTTPS başarısızlığı, (ii) YUKSEK_GECIKME: ardışık 3 ölçümde "
+    "RTT değerinin EWMA dinamik eşiğini aşması, (iii) YUKSEK_KAYIP: son 20 ölçüm penceresinde "
+    "kayıp oranının %30'u (0,30) aşması."
 )
 
-h2("2.4. Otomatik Ağ Geçidi Yönlendirme ve Güvenlik Modları")
+h2("2.4. Otomatik Ağ Geçidi Yönlendirme, SQLite WAL ve Bulut Senkronizasyonu")
 body(
     "Anomali tetiklendiğinde sistem birincil ağ geçidi ile yedek ağ geçidi arasında geçiş "
-    "komutu üretmektedir (Windows: route change, Linux: ip route replace). Sistemin üretim "
-    "ortamlarında güvenle test edilebilmesi için varsayılan mod SIMULASYON olarak belirlenmiştir; "
-    "bu modda komutlar çalıştırılmadan aksiyon_kayitlari tablosuna kaydedilir. GERCEK modda ise "
-    "yönetici/CAP_NET_ADMIN yetkisiyle yönlendirme tablosu güncellenir. Salınımı önlemek amacıyla "
-    "iki aksiyon arasında en az 300 saniye bekleme (cooldown) süresi uygulanır."
+    "komutu üretmektedir (Windows'ta 'route change 0.0.0.0 mask 0.0.0.0 <gw>', Linux'ta "
+    "'ip route replace default via <gw>'). Üretim ortamlarında yanlış yönlendirme riskini "
+    "ortadan kaldırmak için varsayılan çalışma modu SIMULASYON olarak belirlenmiştir; bu modda "
+    "komut işletim sisteminde çalıştırılmaz, yalnızca denetim ve doğrulama amacıyla "
+    "aksiyon_kayitlari tablosuna yazılır. GERCEK modda ise yönetici (Windows) veya CAP_NET_ADMIN "
+    "(Linux) yetkisiyle yönlendirme tablosu anında güncellenir. İki ağ geçidi arasında sürekli "
+    "gidip gelmeyi (route flapping) engellemek için iki aksiyon arasında en az 300 saniye "
+    "bekleme süresi (cooldown) uygulanmaktadır."
+)
+body(
+    "Veri kalıcılığı ve süreç izolasyonu için SQLite 3 veritabanı WAL (Write-Ahead Logging) "
+    "modunda yapılandırılmıştır [9]. WAL modu sayesinde gözlemci süreci (gozlemci.py) her 5 "
+    "saniyede bir veritabanına yazarken, ayrı bir süreç olarak çalışan yerel web paneli (app.py) "
+    "salt-okunur sorguları kilitleme (database locked) yaşamadan eşzamanlı gerçekleştirebilmektedir. "
+    "Bulut aktarımı ise ana ölçüm döngüsünü hiç yavaşlatmayan ayrı bir arka plan iş parçacığı "
+    "(thread) tarafından yürütülmektedir. Her kayıt başlangıçta gonderildi=0 bayrağıyla yerel "
+    "kuyruğa alınır, her 60 saniyede bir 200'lük JSON paketleri halinde Bearer token ile "
+    "Cloudflare Workers (/ingest) ucuna gönderilir. İnternet kesintisinde gönderim başarısız "
+    "olursa üstel geri çekilme (exponential backoff) ile tekrar denenir; Cloudflare D1 tarafında "
+    "UNIQUE(cihaz, yerel_id) kısıtı ve INSERT OR IGNORE ifadesi kullanıldığı için tekrar "
+    "gönderimler hiçbir zaman çift kayıt oluşturmaz (idempotent senkronizasyon) [10]."
 )
 
 h2("2.5. FAIR Veri Yönetimi, Standartlar ve Proje/Risk Yönetimi")
@@ -548,10 +616,10 @@ body(
     "Mühendislik geliştirme sürecinde ISO/IEC 25010 (yazılım kalitesi — güvenilirlik, "
     "taşınabilirlik, verimlilik), ISO 9001 (kalite yönetimi), IETF RFC 792 (ICMP), IETF RFC 8446 "
     "(TLS 1.3) ve IEEE kaynak gösterim standartları esas alınmıştır. Projede karşılaşılan temel "
-    "riskler ve azaltma stratejileri Çizelge 2.1'de özetlenmiştir."
+    "riskler ve azaltma stratejileri Çizelge 2.2'de özetlenmiştir."
 )
 add_table(
-    "Çizelge 2.1. Proje Risk Analizi ve Azaltma Stratejileri",
+    "Çizelge 2.2. Proje Risk Analizi ve Azaltma Stratejileri",
     ["Risk", "Olasılık / Etki", "Uygulanan Çözüm / Azaltma Stratejisi"],
     [
         ["Kurumsal ağda ICMP engeli", "Yüksek / Yüksek", "2 ardışık hatada otomatik HTTPS/443 moduna geçiş"],
