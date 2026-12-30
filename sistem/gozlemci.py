@@ -257,7 +257,13 @@ class AnomaliDedektoru:
         a, s = self.a, self.ist[yontem]
         if s.n < a["isinma_ornek_sayisi"]:
             return float(a["isinma_esik_ms"])
-        return max(float(a["min_esik_ms"]), s.ort + a["sigma_katsayi"] * math.sqrt(s.var))
+        min_esik = float(a["min_esik_ms"])
+        dinamik = max(min_esik, s.ort + a["sigma_katsayi"] * math.sqrt(s.var))
+        tavan_k = float(a.get("tavan_katsayi", 0) or 0)
+        if tavan_k > 0:
+            tavan = max(min_esik, tavan_k * s.ort)
+            return min(dinamik, tavan)
+        return dinamik
 
     def guncelle(self, olcum):
         """Dönüş: (esik_ms, anomali, kayip_orani, tetik_nedeni|None)"""

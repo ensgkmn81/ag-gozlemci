@@ -556,7 +556,20 @@ body(
     "3-sigma kuralı) ve çok düşük gecikmeli ağlarda gereksiz hassasiyeti önlemek için E_min = 80 ms "
     "olarak belirlenmiştir. Ayrıca anomali olarak işaretlenen uç değerlerin (outlier) sonraki "
     "eşiği yapay olarak yukarı çekmemesi için EWMA istatistikleri yalnızca normal ölçümlerle "
-    "güncellenmektedir. Yöntemlerin karşılaştırması Çizelge 2.1'de sunulmuştur."
+    "güncellenmektedir. Ancak klasik EWMA yaklaşımında, ağın bir süre dalgalı seyretmesi "
+    "durumunda standart sapma (σ_t) büyüyerek 'varyans şişmesi' (variance inflation) sorununa "
+    "yol açabilmektedir. Örneğin ortalama gecikme μ_t = 60 ms iken σ_t büyüdüğünde μ_t + 3·σ_t "
+    "eşiği 300 ms seviyesine çıkabilmekte ve arka arkaya gelen 250 ms'lik ciddi yavaşlamalar "
+    "normal kabul edilerek sistemin uzun süre düşük performansta kalmasına neden olabilmektedir. "
+    "Bu zafiyeti gidermek amacıyla projede tarafımızca Tavan Korumalı (Üst Sınırlı) EWMA "
+    "Eşikleme iyileştirmesi geliştirilmiş ve sisteme entegre edilmiştir: "
+    "E_t = min(max(E_min, μ_t + k · σ_t), max(E_min, c · μ_t)). Burada c (tavan_katsayi) "
+    "yapılandırılabilir bir hiperparametredir. Wi-Fi ve kampüs ağlarındaki doğal dalgalanmaları "
+    "yanlış alarma dönüştürmeden gerçek yavaşlamaları yakalamak için en verimli varsayılan "
+    "değer c = 3,0 olarak belirlenmiştir (μ_t = 60 ms için en fazla 180 ms tavan). Gecikmeye "
+    "çok daha hassas kablolu/fiber veya gerçek zamanlı (VoIP/canlı yayın) ortamlarda ise "
+    "ayarlar.json üzerinden c = 2,0 veya c = 2,25 gibi daha sıkı değerler seçilebilmektedir. "
+    "Yöntemlerin karşılaştırması Çizelge 2.1'de sunulmuştur."
 )
 add_table(
     "Çizelge 2.1. Anomali Tespit Yöntemlerinin Karşılaştırılması",
@@ -868,7 +881,7 @@ r_c1 = p_code1.add_run(
     '{\n'
     '  "olcum": { "aralik_sn": 5, "icmp_hedef": "1.1.1.1", "https_hedef": "1.1.1.1",\n'
     '             "https_port": 443, "icmp_gecis_hata_sayisi": 2, "icmp_tekrar_kontrol_sn": 300 },\n'
-    '  "anomali": { "ewma_alfa": 0.1, "sigma_katsayi": 3.0, "min_esik_ms": 80,\n'
+    '  "anomali": { "ewma_alfa": 0.1, "sigma_katsayi": 3.0, "tavan_katsayi": 3.0, "min_esik_ms": 80,\n'
     '               "ardisik_anomali": 3, "ardisik_kayip": 3, "kayip_orani_esik": 0.3 },\n'
     '  "aksiyon": { "mod": "SIMULASYON", "bekleme_sn": 300 },\n'
     '  "cloudflare": { "etkin": true, "gonderim_aralik_sn": 60, "paket_boyutu": 200 }\n'

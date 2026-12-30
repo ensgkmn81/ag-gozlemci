@@ -18,6 +18,7 @@
   "anomali": {
     "ewma_alfa": 0.1,
     "sigma_katsayi": 3.0,
+    "tavan_katsayi": 3.0,
     "min_esik_ms": 80,
     "isinma_ornek_sayisi": 20,
     "isinma_esik_ms": 300,
